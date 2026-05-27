@@ -1,0 +1,53 @@
+import rodados.*
+import dependencia.*
+
+describe "Test de rodados" {
+
+  const deportes = new Dependencia(cantidadEmpleados=45)
+  const cultura = new Dependencia(cantidadEmpleados=31)
+  const cachito = new Corsa(color="Rojo")
+  const pedido960km = new Pedido(
+    distancia = 960,
+    tiempoMaximo = 8,
+    cantidadDePasajeros = 4,
+    coloresIncompatibles = #{"Azul","Negro"}
+  )
+
+  method initialize(){
+    deportes.agregarAFlota(cachito)
+    deportes.agregarAFlota(new Corsa(color="Azul"))
+    deportes.agregarAFlota(new Corsa(color="Verde"))
+    deportes.agregarAFlota(new Kwid(tieneTanqueAdicional=true))
+    deportes.agregarAFlota(new AutoEspecial(capacidad=5, velocidad=160,peso=1200,color="Beige"))
+
+    cultura.agregarAFlota(cachito)
+    cultura.agregarAFlota(new Kwid(tieneTanqueAdicional=true))
+    cultura.agregarAFlota(new Kwid(tieneTanqueAdicional=false))
+    trafic.cambiarInterior(popular)
+    trafic.cambiarMotor(bataton)
+    cultura.agregarAFlota(trafic)
+  }
+
+  test "Peso total de la flota de deportes" {
+    assert.equals(3900+1350+1200, deportes.pesoTotalDeFlota())
+  }
+
+  test "Cultura NO esta bien equipada porque tiene la trafic con motor bataton"{
+    assert.notThat(cultura.estaBienEquipada())
+  }
+
+  test "Cachito puede satisfacer el pedido"{
+    assert.that(pedido960km.puedeSatisfacerPedido(cachito))
+  }
+
+  test "Si al pedido le agregamos el color Rojo como incompatible ahora cachito no puede llevar el pedido"{
+    pedido960km.agregarColorIncompatible("Rojo")
+    assert.notThat(pedido960km.puedeSatisfacerPedido(cachito))
+  }
+
+  test "Si cambiamos el tiempo maximo a 6hs cachito no puede llevar el pedido"{
+    pedido960km.tiempoMaximo(6)
+    assert.notThat(pedido960km.puedeSatisfacerPedido(cachito))
+  }
+
+}
